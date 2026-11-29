@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Starta om {name}? Osparat arbete kan gå förlorat.",
     confirm_sleep: "Försätta {name} i viloläge?",
     cancel: "Avbryt",
+    confirm_action: "Köra den här åtgärden?",
+    run_action: "Kör",
     no_pc: "Ingen dator hittades",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

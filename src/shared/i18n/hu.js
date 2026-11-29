@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Újraindítod: {name}? A nem mentett munka elveszhet.",
     confirm_sleep: "Alvó módba teszed: {name}?",
     cancel: "Mégse",
+    confirm_action: "Végrehajtja ezt a műveletet?",
+    run_action: "Végrehajtás",
     no_pc: "Nem található számítógép",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

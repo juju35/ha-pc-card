@@ -49,6 +49,8 @@ export default {
     confirm_restart: "{name} neu starten? Nicht gespeicherte Arbeit kann verloren gehen.",
     confirm_sleep: "{name} in den Ruhezustand versetzen?",
     cancel: "Abbrechen",
+    confirm_action: "Diese Aktion ausführen?",
+    run_action: "Ausführen",
     no_pc: "Kein Computer gefunden",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

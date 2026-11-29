@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Επανεκκίνηση του {name}; Η μη αποθηκευμένη εργασία μπορεί να χαθεί.",
     confirm_sleep: "Αναστολή του {name};",
     cancel: "Ακύρωση",
+    confirm_action: "Εκτέλεση αυτής της ενέργειας;",
+    run_action: "Εκτέλεση",
     no_pc: "Δεν βρέθηκε υπολογιστής",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Restartēt {name}? Nesaglabātais darbs var tikt zaudēts.",
     confirm_sleep: "Iemidzināt {name}?",
     cancel: "Atcelt",
+    confirm_action: "Izpildīt šo darbību?",
+    run_action: "Izpildīt",
     no_pc: "Dators nav atrasts",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

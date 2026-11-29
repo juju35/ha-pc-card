@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Перезапустити {name}? Незбережену роботу може бути втрачено.",
     confirm_sleep: "Перевести {name} у режим сну?",
     cancel: "Скасувати",
+    confirm_action: "Виконати цю дію?",
+    run_action: "Виконати",
     no_pc: "Комп'ютер не знайдено",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

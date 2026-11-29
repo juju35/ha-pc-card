@@ -132,7 +132,7 @@ bar_tap_action:
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
 | `illustration_theme` | string | `auto` | Both: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `animations` | boolean | `true` | Both: the chart on the screen and the breathing light |
-| `bar_tap_action` | map | `more-info` | Both, advanced (YAML only): what a tap on the CPU, GPU or RAM bar does — a Home Assistant action (`more-info`, `navigate`, `url`, `perform-action`, `toggle`, `none`) for all of them, or one per role under `cpu`, `gpu` and `ram`; a long press (Shift+Enter) still opens the sensor's history. The disks keep the history |
+| `bar_tap_action` | map | `more-info` | Both, advanced (YAML only): what a tap on the CPU, GPU or RAM bar (and on the mini card's CPU and RAM chips) does — a Home Assistant action (`more-info`, `navigate`, `url`, `perform-action`, `toggle` of its `entity`, `none`) for all of them, or one per role under `cpu`, `gpu` and `ram`; `confirmation` (`true`, or `text` and `exemptions`) asks first at the top of the card (the mini card opens the full card to ask). A long press (Shift+Enter) still opens the sensor's history. The disks keep the history |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `entities` | map | | Advanced (YAML only): the entity of a role, over the discovery — `cpu`, `cpu_temp`, `cpu_speed`, `gpu`, `gpu_temp`, `gpu_speed`, `ram`, `ram_used`, `user`, `uptime`, `online`, `state`, `lock`, `sleep`, `shutdown`, `restart`, `wake` (a `button`, `script` or `switch`), and `disks` (a list of usage sensors in %) |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |

@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Redémarrer {name} ? Le travail non enregistré peut être perdu.",
     confirm_sleep: "Mettre {name} en veille ?",
     cancel: "Annuler",
+    confirm_action: "Exécuter cette action ?",
+    run_action: "Exécuter",
     no_pc: "Aucun ordinateur trouvé",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

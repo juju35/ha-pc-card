@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Riavviare {name}? Il lavoro non salvato potrebbe andare perso.",
     confirm_sleep: "Sospendere {name}?",
     cancel: "Annulla",
+    confirm_action: "Eseguire questa azione?",
+    run_action: "Esegui",
     no_pc: "Nessun computer trovato",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

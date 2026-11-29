@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Restartovat {name}? Neuložená práce může být ztracena.",
     confirm_sleep: "Uspat {name}?",
     cancel: "Zrušit",
+    confirm_action: "Provést tuto akci?",
+    run_action: "Provést",
     no_pc: "Nebyl nalezen žádný počítač",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

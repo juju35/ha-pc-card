@@ -15,16 +15,27 @@ export class PcMiniCard extends rcMini(
     return this._zoomed ? super.getCardSize() : 1;
   }
 
+  // A confirmation asked from the compact view: the full card opens in place to show it.
+  _zoomFor() {
+    this._zoomed = true;
+  }
+
   _drawMini(m) {
+    // Folded back: a confirmation left open is dropped (the next zoom never shows a stale question).
+    if (this._ask) {
+      this._ask = null;
+      this._askAct = null;
+    }
     const night = this._night();
     if (!this._changed(["mini", m.state, m.name, m.cpu == null ? null : Math.round(m.cpu), m.ram == null ? null : Math.round(m.ram), m.since, night, this._dark()])) return;
     const status = this._t(`st_${m.state === "none" ? "offline" : m.state}`);
     // A chip opens its sensor; one without a sensor is text alone, never a button that does nothing.
-    const chip = (text, id) => (id ? `<button class="r" data-id="${rcEsc(id)}" title="${rcEsc(text)}"><span>${rcEsc(text)}</span></button>` : `<span class="r" title="${rcEsc(text)}"><span>${rcEsc(text)}</span></span>`);
+    // A CPU or RAM chip follows `bar_tap_action`, like its bar.
+    const chip = (text, id, role) => (id ? `<button class="r${role && this._barAction(role) ? " act" : ""}" data-id="${rcEsc(id)}"${role ? ` data-role="${role}"` : ""} title="${rcEsc(text)}"><span>${rcEsc(text)}</span></button>` : `<span class="r" title="${rcEsc(text)}"><span>${rcEsc(text)}</span></span>`);
     const chips = m.none
       ? chip(this._t("no_pc"))
       : m.awake
-        ? [m.cpu != null && chip(this._t("chip_cpu", { v: this._pct(m.cpu) }), m.ids.cpu), m.ram != null && chip(this._t("chip_ram", { v: this._pct(m.ram) }), m.ids.ram)].filter(Boolean).join("")
+        ? [m.cpu != null && chip(this._t("chip_cpu", { v: this._pct(m.cpu) }), m.ids.cpu, "cpu"), m.ram != null && chip(this._t("chip_ram", { v: this._pct(m.ram) }), m.ids.ram, "ram")].filter(Boolean).join("")
         : m.since
           ? chip(this._t(m.state === "sleep" ? "asleep_since" : "off_since", { t: this._since(m.since) }))
           : "";
@@ -37,7 +48,7 @@ export class PcMiniCard extends rcMini(
       <ha-card class="lvl-${m.state} bn${this._dark() ? " dk" : ""}">${this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status)}</ha-card>`;
     const root = this.shadowRoot;
     if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
-    for (const el of root.querySelectorAll(".r[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+    for (const el of root.querySelectorAll(".r[data-id]")) this._bindLoad(el);
     this._fitPill();
   }
 }

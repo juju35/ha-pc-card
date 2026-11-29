@@ -198,7 +198,7 @@ test("the editor writes only what differs from the defaults", () => {
   assert.deepEqual(json(out), { type: "custom:pc-card", entity: "sensor.office_pc_cpu_load" });
 });
 
-test("bar_tap_action: a tap on a load bar runs it, a long press still opens the history; disks and no action: the history", async () => {
+test("bar_tap_action: a tap on a load bar runs it, a long press still opens the history; disks and no action: the history", async (t) => {
   const bars = (card) => {
     const nodes = ["cpu", "gpu", "ram", ""].map((role, i) => ({ ...fakeNode(), dataset: { id: `sensor.bar_${i}`, ...(role ? { role } : {}) } }));
     card.shadowRoot.querySelectorAll = (s) => (s === ".br[data-id]" ? nodes : []);
@@ -207,15 +207,30 @@ test("bar_tap_action: a tap on a load bar runs it, a long press still opens the 
     return nodes;
   };
   const key = (node, extra = {}) => node.listeners.keydown({ key: "Enter", shiftKey: false, repeat: false, preventDefault() {}, ...extra });
+  const ptr = { button: 0, clientX: 10, clientY: 10, pointerId: 1 };
   const press = { action: "perform-action", perform_action: "button.press", target: { entity_id: "button.office_pc_task_manager" } };
   const card = await make("pc-card", "on", { bar_tap_action: press });
   const opened = [];
   card.dispatchEvent = (e) => opened.push(e.detail?.entityId);
+  assert.match(card.shadowRoot.innerHTML, /class="br act" data-id="sensor\.office_pc_cpu_load" data-role="cpu"/, "no text selection on a long press");
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="br dk act"/);
   const [cpu, , ram, disk] = bars(card);
   key(cpu);
-  assert.deepEqual(json(card._hass.calls.at(-1)), ["button", "press", { entity_id: "button.office_pc_task_manager" }]);
+  assert.deepEqual(json(card._hass.calls.at(-1)), ["button", "press", {}, { entity_id: "button.office_pc_task_manager" }], "the target apart");
   key(ram, { shiftKey: true });
   assert.deepEqual(opened, ["sensor.bar_2"], "hold: the history");
+  // The pointer: a short press runs the action, a long one opens the history and runs nothing.
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const before = card._hass.calls.length;
+  cpu.listeners.pointerdown(ptr);
+  cpu.listeners.pointerup(ptr);
+  assert.equal(card._hass.calls.length, before + 1, "tap");
+  cpu.listeners.pointerdown(ptr);
+  t.mock.timers.tick(2000);
+  cpu.listeners.pointerup(ptr);
+  assert.equal(card._hass.calls.length, before + 1, "hold: no action");
+  assert.equal(opened.at(-1), "sensor.bar_0");
+  t.mock.timers.reset();
   assert.ok(disk.listeners.click && !disk.listeners.keydown, "a disk keeps its plain click");
   disk.listeners.click();
   assert.equal(opened.at(-1), "sensor.bar_3");
@@ -225,10 +240,58 @@ test("bar_tap_action: a tap on a load bar runs it, a long press still opens the 
   assert.ok(pcpu.listeners.click && !pcpu.listeners.keydown);
   key(pgpu);
   assert.deepEqual(json(per._hass.calls.at(-1)), ["homeassistant", "toggle", { entity_id: "switch.fan" }]);
-  // none: nothing on a tap; call-service and service_data still read.
+  // toggle without its entity (a load sensor cannot be toggled) and none: nothing; call-service and service_data read.
   const none = await make("pc-card", "on", { bar_tap_action: { action: "none" } });
   key(bars(none)[0]);
+  none._act({ action: "toggle" }, "sensor.office_pc_cpu_load", "cpu");
   assert.equal(none._hass.calls.length, 0);
   none._act({ action: "call-service", service: "script.turn_on", service_data: { entity_id: "script.x" } });
   assert.deepEqual(json(none._hass.calls.at(-1)), ["script", "turn_on", { entity_id: "script.x" }]);
+  // navigate and url.
+  const pushed = [];
+  pc.window.history.pushState = (_, __, path) => pushed.push(path);
+  pc.window.dispatchEvent = () => {};
+  none._act({ action: "navigate", navigation_path: "/lovelace/pc" });
+  assert.deepEqual(pushed, ["/lovelace/pc"]);
+  const urls = [];
+  pc.window.open = (...a) => urls.push(a);
+  none._act({ action: "url", url_path: "https://example.com" });
+  assert.deepEqual(json(urls), [["https://example.com", "_blank", "noopener"]]);
+});
+
+test("bar_tap_action with confirmation: asked at the top of the card, its own text; exemptions; the mini card zooms in", async () => {
+  const a = { action: "perform-action", perform_action: "button.press", target: { entity_id: "button.tm" }, confirmation: { text: "Open the Task Manager?" } };
+  const card = await make("pc-card", "on", { bar_tap_action: a });
+  card._act(a, "sensor.office_pc_cpu_load", "cpu");
+  assert.equal(card._hass.calls.length, 0, "asked first");
+  assert.match(card.shadowRoot.innerHTML, /class="ask"[\s\S]*Open the Task Manager\?[\s\S]*data-k="confirm">Run</);
+  card._nodes = {};
+  card.shadowRoot.querySelector = (s) => (card._nodes[s] ||= fakeNode());
+  card._sig = null;
+  card._render();
+  click(card, '[data-k="confirm"]');
+  assert.deepEqual(json(card._hass.calls.at(-1)), ["button", "press", {}, { entity_id: "button.tm" }]);
+  assert.equal(card._ask, null);
+  // confirmation: true, the generic question; cancel runs nothing.
+  card._act({ ...a, confirmation: true }, "sensor.office_pc_cpu_load", "cpu");
+  assert.match(card.shadowRoot.innerHTML, /Run this action\?/);
+  card._sig = null;
+  card._render();
+  click(card, '[data-k="cancel"]');
+  assert.equal(card._hass.calls.length, 1);
+  assert.equal(card._askAct, null);
+  // An exempted user: no question.
+  const ex = await make("pc-card", "on", {}, { user: { id: "u1" } });
+  ex._act({ ...a, confirmation: { exemptions: [{ user: "u1" }] } }, "sensor.x", "cpu");
+  assert.equal(ex._hass.calls.length, 1);
+  // The mini card: the full card opens with the question; folded back, the question is dropped.
+  const mini = await make("pc-mini-card", "on", { bar_tap_action: a });
+  mini._act(a, "sensor.office_pc_cpu_load", "cpu");
+  assert.equal(mini._zoomed, true);
+  assert.match(mini.shadowRoot.innerHTML, /Open the Task Manager\?/);
+  mini._zoomed = false;
+  mini._sig = null;
+  mini._render();
+  assert.equal(mini._ask, null);
+  assert.match(mini.shadowRoot.innerHTML, /class="r act" data-id="sensor\.office_pc_cpu_load" data-role="cpu"/);
 });

@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Repornești {name}? Munca nesalvată se poate pierde.",
     confirm_sleep: "Pui {name} în repaus?",
     cancel: "Anulează",
+    confirm_action: "Executați această acțiune?",
+    run_action: "Executați",
     no_pc: "Nu s-a găsit niciun calculator",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

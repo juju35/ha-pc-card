@@ -222,8 +222,12 @@ export class PcCard extends RcCard {
   // The confirmation, at the top of the card under the header.
   _confirm(m) {
     if (!this._ask) return "";
-    return `<div class="ask" role="alertdialog" aria-live="assertive">${pcIcon(this._ask === "sleep" ? "sleep" : "shutdown")}<span class="aq">${rcEsc(this._t(`confirm_${this._ask}`, { name: m.name }))}</span>
-      <button class="ab no" data-k="cancel">${rcEsc(this._t("cancel"))}</button><button class="ab yes" data-k="confirm">${rcEsc(this._t(this._ask))}</button></div>`;
+    // A bar's action with `confirmation`: its own text, else a generic question, and "Run".
+    const act = this._ask === "action" ? this._askAct : null;
+    const icon = act ? pcIcon(act.role, PC_COLORS[act.role]) : pcIcon(this._ask === "sleep" ? "sleep" : "shutdown");
+    const text = act ? (typeof act.a.confirmation?.text === "string" && act.a.confirmation.text) || this._t("confirm_action") : this._t(`confirm_${this._ask}`, { name: m.name });
+    return `<div class="ask" role="alertdialog" aria-live="assertive">${icon}<span class="aq">${rcEsc(text)}</span>
+      <button class="ab no" data-k="cancel">${rcEsc(this._t("cancel"))}</button><button class="ab yes" data-k="confirm">${rcEsc(this._t(act ? "run_action" : this._ask))}</button></div>`;
   }
 
   // The user, the uptime (or since when the computer is off or asleep), and the round buttons.
@@ -268,7 +272,7 @@ export class PcCard extends RcCard {
     const rows = m.bars
       .map(({ role, id, v, sub }) => {
         const col = PC_COLORS[role];
-        return `<button class="br" data-id="${rcEsc(id)}" data-role="${role}"><span class="bl">${pcIcon(role, col)}<span>${rcEsc(this._t(role))}</span></span>
+        return `<button class="br${this._barAction(role) ? " act" : ""}" data-id="${rcEsc(id)}" data-role="${role}"><span class="bl">${pcIcon(role, col)}<span>${rcEsc(this._t(role))}</span></span>
           <span class="bw">${this._curve(id, col)}<span class="tr"><span class="fl" style="width:${v == null ? 0 : Math.min(100, Math.max(0, v)).toFixed(1)}%;background:${col}"></span></span></span>
           <span class="bv"><b>${v == null ? "—" : rcEsc(this._pct(v))}</b>${sub ? ` <span>${rcEsc(sub)}</span>` : ""}</span></button>`;
       })
@@ -294,7 +298,7 @@ export class PcCard extends RcCard {
     const ids = ["cpu", "gpu", "ram"].map((r) => m.ids[r]).filter(Boolean).join();
     if (this._hass.callWS && !this._busy && ids && (!this._hist || this._hist.ids !== ids)) this._fetch();
     const status = this._t(`st_${m.state === "none" ? "offline" : m.state}`);
-    const parts = [m.state, m.name, m.sub, m.user, m.boot, m.since, m.bars, m.temps, m.disks, m.actions, this._ask, this._hist?.at, this._night(), this._dark(), Math.floor(Date.now() / 60000)];
+    const parts = [m.state, m.name, m.sub, m.user, m.boot, m.since, m.bars, m.temps, m.disks, m.actions, this._ask, this._askAct, this._hist?.at, this._night(), this._dark(), Math.floor(Date.now() / 60000)];
     if (!this._changed(parts)) return;
     const subHtml = m.sub ? `<div class="subt">${rcEsc(m.sub)}</div>` : "";
     const head =
@@ -332,6 +336,7 @@ export class PcCard extends RcCard {
   _bindAfter(root) {
     const ask = (k) => {
       this._ask = k;
+      if (k !== "action") this._askAct = null;
       this._sig = null;
       this._render();
     };
@@ -348,15 +353,29 @@ export class PcCard extends RcCard {
     root.querySelector('[data-k="confirm"]')?.addEventListener("click", (ev) => {
       ev.stopPropagation();
       const k = this._ask;
+      const act = this._askAct;
       ask(null);
-      this._run(k);
+      if (k === "action") act && this._act(act.a, act.id, act.role, true);
+      else this._run(k);
     });
-    for (const b of root.querySelectorAll(".br[data-id]") || []) {
-      const act = b.dataset.role && this._barAction(b.dataset.role);
-      // A tap action on a load bar: tap runs it, a long press (or Shift+Enter) still opens the history.
-      if (act) this._bindPress(b, { onTap: () => this._act(act, b.dataset.id), onHold: () => rcMoreInfo(this, b.dataset.id) });
-      else b.addEventListener("click", () => rcMoreInfo(this, b.dataset.id));
-    }
+    for (const b of root.querySelectorAll(".br[data-id]") || []) this._bindLoad(b);
+  }
+
+  // A load bar or chip (data-role cpu, gpu, ram): with a `bar_tap_action`, a tap runs it and a long press (or
+  // Shift+Enter) still opens the history; without one, or a disk, a click opens the history.
+  _bindLoad(el) {
+    const { id, role } = el.dataset;
+    const act = role && this._barAction(role);
+    if (act) this._bindPress(el, { onTap: () => this._act(act, id, role), onHold: () => rcMoreInfo(this, id) });
+    else el.addEventListener("click", () => rcMoreInfo(this, id));
+  }
+
+  // `confirmation`: true, or an object (not for the users of its `exemptions`).
+  _mustConfirm(a) {
+    const c = a.confirmation;
+    if (!c) return false;
+    const me = this._hass?.user?.id;
+    return !(typeof c === "object" && me && Array.isArray(c.exemptions) && c.exemptions.some((x) => x?.user === me));
   }
 
   // `bar_tap_action` of a load bar (cpu, gpu, ram): one action for all of them, or one per role. None, or
@@ -368,9 +387,18 @@ export class PcCard extends RcCard {
     return act;
   }
 
-  // Home Assistant's standard actions: more-info, navigate, url, perform-action (call-service), toggle, none.
-  _act(a, id) {
+  // Home Assistant's standard actions: more-info, navigate, url, perform-action (call-service), toggle, none. With
+  // `confirmation` (true, or { text, exemptions }), asked first at the top of the card (the mini card zooms in).
+  _act(a, id, role, confirmed = false) {
     const h = this._hass;
+    if (!confirmed && a.action !== "none" && this._mustConfirm(a)) {
+      this._askAct = { a, id, role };
+      this._ask = "action";
+      this._zoomFor?.();
+      this._sig = null;
+      this._render();
+      return;
+    }
     switch (a.action) {
       case "more-info":
         rcMoreInfo(this, a.entity || id);
@@ -379,17 +407,17 @@ export class PcCard extends RcCard {
         if (a.navigation_path) rcNavigate(a.navigation_path);
         break;
       case "url":
-        if (a.url_path) window.open(a.url_path, a.new_tab === false ? "_self" : "_blank", "noopener");
+        if (a.url_path) window.open(a.url_path, "_blank", "noopener");
         break;
+      // Its own entity only: a load sensor cannot be toggled.
       case "toggle":
-        rcCall(h, "homeassistant", "toggle", { entity_id: a.entity || id });
+        if (a.entity) rcCall(h, "homeassistant", "toggle", { entity_id: a.entity });
         break;
       case "perform-action":
       case "call-service": {
         const [dom, svc] = String(a.perform_action || a.service || "").split(".");
         if (!dom || !svc) break;
-        const data = { ...(a.data || a.service_data || {}), ...(a.target || {}) };
-        rcCall(h, dom, svc, data);
+        rcCall(h, dom, svc, a.data || a.service_data || {}, a.target);
         break;
       }
     }
@@ -436,6 +464,8 @@ export class PcCard extends RcCard {
     .bars { display: flex; flex-direction: column; gap: 6px; }
     .br { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 64px minmax(0, 1fr) 96px; gap: 10px; align-items: end; border-radius: 6px; }
     .br.dk { align-items: center; }
+    /* A bar or chip with a tap action holds a long press for the history: no text selection or callout (iOS). */
+    .br.act, .r.act { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .bl { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; color: var(--primary-text-color); }
     .bl svg { flex: none; width: 16px; height: 16px; }
     .bl span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

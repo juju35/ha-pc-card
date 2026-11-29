@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Да се рестартира ли {name}? Незапазената работа може да се загуби.",
     confirm_sleep: "Да се приспи ли {name}?",
     cancel: "Отказ",
+    confirm_action: "Да се изпълни ли това действие?",
+    run_action: "Изпълни",
     no_pc: "Не е намерен компютър",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

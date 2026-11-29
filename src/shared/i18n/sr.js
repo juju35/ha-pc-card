@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Поново покренути {name}? Несачуван рад може бити изгубљен.",
     confirm_sleep: "Успавати {name}?",
     cancel: "Откажи",
+    confirm_action: "Покренути ову радњу?",
+    run_action: "Покрени",
     no_pc: "Није пронађен рачунар",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",
