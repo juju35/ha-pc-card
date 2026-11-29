@@ -197,3 +197,38 @@ test("the editor writes only what differs from the defaults", () => {
   form.listeners["value-changed"]({ detail: { value: { type: "custom:pc-card", confirm: true, show_disks: true, entity: "sensor.office_pc_cpu_load" } } });
   assert.deepEqual(json(out), { type: "custom:pc-card", entity: "sensor.office_pc_cpu_load" });
 });
+
+test("bar_tap_action: a tap on a load bar runs it, a long press still opens the history; disks and no action: the history", async () => {
+  const bars = (card) => {
+    const nodes = ["cpu", "gpu", "ram", ""].map((role, i) => ({ ...fakeNode(), dataset: { id: `sensor.bar_${i}`, ...(role ? { role } : {}) } }));
+    card.shadowRoot.querySelectorAll = (s) => (s === ".br[data-id]" ? nodes : []);
+    card._sig = null;
+    card._render();
+    return nodes;
+  };
+  const key = (node, extra = {}) => node.listeners.keydown({ key: "Enter", shiftKey: false, repeat: false, preventDefault() {}, ...extra });
+  const press = { action: "perform-action", perform_action: "button.press", target: { entity_id: "button.office_pc_task_manager" } };
+  const card = await make("pc-card", "on", { bar_tap_action: press });
+  const opened = [];
+  card.dispatchEvent = (e) => opened.push(e.detail?.entityId);
+  const [cpu, , ram, disk] = bars(card);
+  key(cpu);
+  assert.deepEqual(json(card._hass.calls.at(-1)), ["button", "press", { entity_id: "button.office_pc_task_manager" }]);
+  key(ram, { shiftKey: true });
+  assert.deepEqual(opened, ["sensor.bar_2"], "hold: the history");
+  assert.ok(disk.listeners.click && !disk.listeners.keydown, "a disk keeps its plain click");
+  disk.listeners.click();
+  assert.equal(opened.at(-1), "sensor.bar_3");
+  // One action per role: the others keep the history.
+  const per = await make("pc-card", "on", { bar_tap_action: { gpu: { action: "toggle", entity: "switch.fan" } } });
+  const [pcpu, pgpu] = bars(per);
+  assert.ok(pcpu.listeners.click && !pcpu.listeners.keydown);
+  key(pgpu);
+  assert.deepEqual(json(per._hass.calls.at(-1)), ["homeassistant", "toggle", { entity_id: "switch.fan" }]);
+  // none: nothing on a tap; call-service and service_data still read.
+  const none = await make("pc-card", "on", { bar_tap_action: { action: "none" } });
+  key(bars(none)[0]);
+  assert.equal(none._hass.calls.length, 0);
+  none._act({ action: "call-service", service: "script.turn_on", service_data: { entity_id: "script.x" } });
+  assert.deepEqual(json(none._hass.calls.at(-1)), ["script", "turn_on", { entity_id: "script.x" }]);
+});

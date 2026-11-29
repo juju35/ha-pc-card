@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 - 2026-11-29
+
+### Features
+- `bar_tap_action`: a tap on the CPU, GPU or RAM bar can run a Home Assistant action (`more-info`, `navigate`, `url`, `perform-action`, `toggle`, `none`), for all the bars or per role (`cpu`, `gpu`, `ram`) — e.g. press a HASS.Agent button that opens the Task Manager. A long press still opens the sensor's history. Closes #14.
+
 ## 1.0.5 - 2026-11-27
 
 ### Fixes

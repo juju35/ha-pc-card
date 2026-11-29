@@ -268,7 +268,7 @@ export class PcCard extends RcCard {
     const rows = m.bars
       .map(({ role, id, v, sub }) => {
         const col = PC_COLORS[role];
-        return `<button class="br" data-id="${rcEsc(id)}"><span class="bl">${pcIcon(role, col)}<span>${rcEsc(this._t(role))}</span></span>
+        return `<button class="br" data-id="${rcEsc(id)}" data-role="${role}"><span class="bl">${pcIcon(role, col)}<span>${rcEsc(this._t(role))}</span></span>
           <span class="bw">${this._curve(id, col)}<span class="tr"><span class="fl" style="width:${v == null ? 0 : Math.min(100, Math.max(0, v)).toFixed(1)}%;background:${col}"></span></span></span>
           <span class="bv"><b>${v == null ? "—" : rcEsc(this._pct(v))}</b>${sub ? ` <span>${rcEsc(sub)}</span>` : ""}</span></button>`;
       })
@@ -351,7 +351,48 @@ export class PcCard extends RcCard {
       ask(null);
       this._run(k);
     });
-    for (const b of root.querySelectorAll(".br[data-id]") || []) b.addEventListener("click", () => rcMoreInfo(this, b.dataset.id));
+    for (const b of root.querySelectorAll(".br[data-id]") || []) {
+      const act = b.dataset.role && this._barAction(b.dataset.role);
+      // A tap action on a load bar: tap runs it, a long press (or Shift+Enter) still opens the history.
+      if (act) this._bindPress(b, { onTap: () => this._act(act, b.dataset.id), onHold: () => rcMoreInfo(this, b.dataset.id) });
+      else b.addEventListener("click", () => rcMoreInfo(this, b.dataset.id));
+    }
+  }
+
+  // `bar_tap_action` of a load bar (cpu, gpu, ram): one action for all of them, or one per role. None, or
+  // `more-info` on its own sensor: the plain click (the history), as before.
+  _barAction(role) {
+    const a = this._config.bar_tap_action;
+    const act = a && typeof a === "object" ? (typeof a.action === "string" ? a : a[role]) : null;
+    if (!act || typeof act.action !== "string" || (act.action === "more-info" && !act.entity)) return null;
+    return act;
+  }
+
+  // Home Assistant's standard actions: more-info, navigate, url, perform-action (call-service), toggle, none.
+  _act(a, id) {
+    const h = this._hass;
+    switch (a.action) {
+      case "more-info":
+        rcMoreInfo(this, a.entity || id);
+        break;
+      case "navigate":
+        if (a.navigation_path) rcNavigate(a.navigation_path);
+        break;
+      case "url":
+        if (a.url_path) window.open(a.url_path, a.new_tab === false ? "_self" : "_blank", "noopener");
+        break;
+      case "toggle":
+        rcCall(h, "homeassistant", "toggle", { entity_id: a.entity || id });
+        break;
+      case "perform-action":
+      case "call-service": {
+        const [dom, svc] = String(a.perform_action || a.service || "").split(".");
+        if (!dom || !svc) break;
+        const data = { ...(a.data || a.service_data || {}), ...(a.target || {}) };
+        rcCall(h, dom, svc, data);
+        break;
+      }
+    }
   }
 
   static styles = `

@@ -38,7 +38,7 @@ A Lovelace card for **PCs and Macs**: their state, CPU, GPU, RAM and disks, the 
 - **Controls**: lock, sleep, restart and shut down as round buttons; sleep, restart and shut down ask first, at the top of the card (`confirm: false` runs them at once); off or asleep, a wake button (its button or switch, else Wake on LAN with `mac`)
 - **Illustrated header**: a desk with the monitor and the tower; on, a chart scrolls on the screen and the light is green; locked, a padlock; asleep, the moon on a dark screen and an amber light that breathes; off, both dark; the dark theme darkens the room and lights the lamp
 - **Mini card**: the CPU load as a ring around the badge, the state, the CPU and the RAM as chips; its zoom button opens the full card in place
-- **Tap a bar** to open its sensor's history
+- **Tap a bar** to open its sensor's history, or to run an action of your own on the CPU, GPU and RAM bars (`bar_tap_action`: open the Task Manager through HASS.Agent, say), the history staying on a long press
 - Visual editor for both cards, light and dark themes, 22 languages, no external dependency
 
 ## Supported integrations
@@ -104,6 +104,15 @@ entities:
   shutdown: script.office_pc_shutdown
   disks:
     - sensor.office_pc_disk_c_usage
+
+# A tap on a load bar opens the Task Manager (a HASS.Agent command button); a long press, the history
+type: custom:pc-card
+entity: sensor.office_pc_cpu_load
+bar_tap_action:
+  action: perform-action
+  perform_action: button.press
+  target:
+    entity_id: button.office_pc_task_manager
 ```
 
 | Option | Type | Default | Description |
@@ -123,6 +132,7 @@ entities:
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
 | `illustration_theme` | string | `auto` | Both: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `animations` | boolean | `true` | Both: the chart on the screen and the breathing light |
+| `bar_tap_action` | map | `more-info` | Both, advanced (YAML only): what a tap on the CPU, GPU or RAM bar does — a Home Assistant action (`more-info`, `navigate`, `url`, `perform-action`, `toggle`, `none`) for all of them, or one per role under `cpu`, `gpu` and `ram`; a long press (Shift+Enter) still opens the sensor's history. The disks keep the history |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `entities` | map | | Advanced (YAML only): the entity of a role, over the discovery — `cpu`, `cpu_temp`, `cpu_speed`, `gpu`, `gpu_temp`, `gpu_speed`, `ram`, `ram_used`, `user`, `uptime`, `online`, `state`, `lock`, `sleep`, `shutdown`, `restart`, `wake` (a `button`, `script` or `switch`), and `disks` (a list of usage sensors in %) |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
