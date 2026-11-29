@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Перезагрузить {name}? Несохранённая работа может быть потеряна.",
     confirm_sleep: "Перевести {name} в спящий режим?",
     cancel: "Отмена",
+    confirm_action: "Выполнить это действие?",
+    run_action: "Выполнить",
     no_pc: "Компьютер не найден",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

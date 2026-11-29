@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Uruchomić ponownie {name}? Niezapisana praca może zostać utracona.",
     confirm_sleep: "Uśpić {name}?",
     cancel: "Anuluj",
+    confirm_action: "Wykonać tę akcję?",
+    run_action: "Wykonaj",
     no_pc: "Nie znaleziono komputera",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

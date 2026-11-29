@@ -40,7 +40,8 @@ export const rcBindNav = (head, path) => {
 
 // HA's callService already shows a toast when the call fails, then rejects: the rejection is only swallowed here
 // so that it does not end up as "Uncaught (in promise)".
-export const rcCall = (hass, domain, service, data) => Promise.resolve(hass.callService(domain, service, data)).catch(() => {});
+export const rcCall = (hass, domain, service, data, target) =>
+  Promise.resolve(target ? hass.callService(domain, service, data, target) : hass.callService(domain, service, data)).catch(() => {});
 
 // A click inside a dialog (more-info opened from the card, say) is not a click outside the card.
 export const rcInDialog = (ev) => ev.composedPath().some((n) => ["ha-more-info-dialog", "ha-dialog", "dialog"].includes(n.localName));

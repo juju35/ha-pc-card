@@ -11,8 +11,8 @@ export const makeHass = (scene = "on", overrides = {}) => {
     themes: { darkMode: false },
     calls: [],
     ws: [],
-    callService(domain, service, data) {
-      this.calls.push([domain, service, data]);
+    callService(domain, service, data, target) {
+      this.calls.push(target ? [domain, service, data, target] : [domain, service, data]);
     },
     async callWS(msg) {
       h.ws.push(msg);

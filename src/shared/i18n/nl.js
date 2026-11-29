@@ -49,6 +49,8 @@ export default {
     confirm_restart: "{name} herstarten? Niet-opgeslagen werk kan verloren gaan.",
     confirm_sleep: "{name} in slaapstand zetten?",
     cancel: "Annuleren",
+    confirm_action: "Deze actie uitvoeren?",
+    run_action: "Uitvoeren",
     no_pc: "Geen computer gevonden",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

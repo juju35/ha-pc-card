@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Restart {name}? Unsaved work may be lost.",
     confirm_sleep: "Put {name} to sleep?",
     cancel: "Cancel",
+    confirm_action: "Run this action?",
+    run_action: "Run",
     no_pc: "No computer found",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

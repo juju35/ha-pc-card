@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Genstart {name}? Ikke-gemt arbejde kan gå tabt.",
     confirm_sleep: "Sæt {name} i dvale?",
     cancel: "Annuller",
+    confirm_action: "Kør denne handling?",
+    run_action: "Kør",
     no_pc: "Ingen computer fundet",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",

@@ -49,6 +49,8 @@ export default {
     confirm_restart: "Znova zaženem {name}? Neshranjeno delo se lahko izgubi.",
     confirm_sleep: "Preklopim {name} v spanje?",
     cancel: "Prekliči",
+    confirm_action: "Izvedem to dejanje?",
+    run_action: "Izvedi",
     no_pc: "Računalnik ni bil najden",
     chip_cpu: "CPU {v}",
     chip_ram: "RAM {v}",
