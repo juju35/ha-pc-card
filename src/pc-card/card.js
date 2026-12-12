@@ -441,9 +441,12 @@ export class PcCard extends RcCard {
            background: color-mix(in srgb, var(--rc-alert) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc-alert) 30%, transparent); }
     .ask > svg { flex: none; width: 20px; height: 20px; color: var(--rc-alert); }
     .aq { flex: 1 1 160px; font-size: 14px; }
-    .ab { all: unset; box-sizing: border-box; cursor: pointer; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 500; }
-    .ab.no { color: var(--primary-text-color); background: var(--card-background-color, #fff); }
-    .ab.yes { color: var(--rc-alert); background: color-mix(in srgb, var(--rc-alert) 18%, transparent); }
+    /* No filled button (ha-* charter): an outline on a see-through face; the confirmation (a danger) in the alert colour. */
+    .ab { all: unset; box-sizing: border-box; cursor: pointer; min-height: 36px; padding: 0 13px; border-radius: 18px; font-size: 13px; font-weight: 500;
+          color: var(--primary-text-color); border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+    .ab:hover { background: color-mix(in srgb, var(--c) 8%, transparent); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
+    .ab.yes { border-color: color-mix(in srgb, var(--rc-alert) 60%, transparent); color: color-mix(in srgb, var(--rc-alert) 40%, var(--primary-text-color, #212121)); }
+    .ab.yes:hover { background: color-mix(in srgb, var(--rc-alert) 8%, transparent); }
     .ab:focus-visible, .rb:focus-visible, .wb:focus-visible, .br:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
     .ses { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
     .av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #4263eb; background: color-mix(in srgb, #4263eb 14%, transparent); }
@@ -452,13 +455,19 @@ export class PcCard extends RcCard {
     .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .wn { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ws { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .seg { flex: none; display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--secondary-background-color, rgba(127,127,127,.1)); }
-    .rb { all: unset; box-sizing: border-box; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #3b5bdb; }
+    /* Round power buttons: an outline each on a see-through face, the icon in its colour; Shut down (a danger) outlined in red. */
+    .seg { flex: none; display: inline-flex; gap: 6px; }
+    .rb { all: unset; box-sizing: border-box; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #3b5bdb;
+          border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
     .rb svg { width: 18px; height: 18px; }
-    .rb:hover { background: color-mix(in srgb, #3b5bdb 12%, transparent); }
-    .rb.shutdown { color: var(--rc-alert); background: color-mix(in srgb, var(--rc-alert) 12%, transparent); }
-    .wb { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px;
-          font-size: 14px; font-weight: 500; color: color-mix(in srgb, #2f9e44 55%, var(--primary-text-color, #212121)); background: color-mix(in srgb, #2f9e44 15%, transparent); }
+    .rb:hover { background: color-mix(in srgb, #3b5bdb 8%, transparent); border-color: color-mix(in srgb, #3b5bdb 40%, transparent); }
+    .rb.shutdown { color: var(--rc-alert); border-color: color-mix(in srgb, var(--rc-alert) 60%, transparent); }
+    .rb.shutdown:hover { background: color-mix(in srgb, var(--rc-alert) 8%, transparent); }
+    /* Wake: the main action of a computer that is off — an accent outline, the icon in the accent. */
+    .wb { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 15px; border-radius: 18px;
+          font-size: 13px; font-weight: 500; color: color-mix(in srgb, #2f9e44 40%, var(--primary-text-color, #212121)); border: 1px solid color-mix(in srgb, #2f9e44 60%, transparent); }
+    .wb:hover { background: color-mix(in srgb, #2f9e44 8%, transparent); }
+    .wb svg { color: #2f9e44; }
     .wb svg { width: 18px; height: 18px; }
     .bh { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--secondary-text-color); margin-bottom: 8px; }
     .bh span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
