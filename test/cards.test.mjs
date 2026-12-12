@@ -295,3 +295,27 @@ test("bar_tap_action with confirmation: asked at the top of the card, its own te
   assert.equal(mini._ask, null);
   assert.match(mini.shadowRoot.innerHTML, /class="r act" data-id="sensor\.office_pc_cpu_load" data-role="cpu"/);
 });
+
+test("the editor sets its schema and labels again once the language's translations are in", () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const saved = [pc.PC_I18N, pc.RC_I18N].map((t) => ({ ...t.fr }));
+  for (const t of [pc.PC_I18N, pc.RC_I18N]) for (const k of Object.keys(t.fr)) t.fr[k] = t.en[k];
+  try {
+    const ed = new (pc.customElements.get("pc-card-editor"))();
+    const config = { type: "custom:pc-card", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass("on").hass;
+    const form = ed.children[0];
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: "language" }), pc.RC_I18N.en.ed_language ?? pc.PC_I18N.en.ed_language);
+    for (const [i, t] of [pc.PC_I18N, pc.RC_I18N].entries()) Object.assign(t.fr, saved[i]);
+    // The redraw the translations loader asks for once the file is in: the same config object.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    const fr = saved[1].ed_language ?? saved[0].ed_language;
+    assert.equal(form.computeLabel({ name: "language" }), fr);
+  } finally {
+    for (const [i, t] of [pc.PC_I18N, pc.RC_I18N].entries()) Object.assign(t.fr, saved[i]);
+  }
+});
