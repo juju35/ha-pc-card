@@ -51,7 +51,7 @@ export class PcMiniCard extends rcMini(
     if (banner)
       this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
       <ha-card class="lvl-${m.state} bn${this._dark() ? " dk" : ""}">${this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status)}</ha-card>`;
-    else this._paintMini({ level: m.state, icon: PC_ICONS[m.state], status: m.none ? "" : status, chips, cls: this._dark() ? " dk" : "", ring, bindChips: false });
+    else this._paintMini({ level: m.state, icon: PC_ICONS[m.state], status: m.none ? "" : status, chips, cls: this._dark() ? " dk" : "", ring, bindChips: false, title: m.name });
     const root = this.shadowRoot;
     if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
     for (const el of root.querySelectorAll(".r[data-id]")) this._bindLoad(el);

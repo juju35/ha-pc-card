@@ -176,6 +176,8 @@ test("mini card: illustration false is plain collapsed and zoomed, true or omitt
   assert.match(html, /<div class="mini">/);
   assert.match(html, /<span class="st" title="On">/);
   assert.match(html, /<div class="badge" title="On"><svg class="ringb"/, "the CPU ring around the badge");
+  const title = (h) => h.match(/<div class="title">([^<]*)<\/div>/)?.[1];
+  assert.equal(title(html), title((await make("pc-mini-card", "on")).shadowRoot.innerHTML), "the banner's title, the computer's name");
   card._zoomed = true;
   card._sig = null;
   card._render();

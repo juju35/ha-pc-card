@@ -65,7 +65,7 @@ export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
       this._addZoom();
     }
 
-    _paintMini({ level, icon, status, chips, cls = "", allOff = false, ring = "", bindChips = true }) {
+    _paintMini({ level, icon, status, chips, cls = "", allOff = false, ring = "", bindChips = true, title = "" }) {
       const c = this._config;
       const nav = c.navigation_path;
       // With `allOff` the status is the "turn everything off" button, like the full card's pill.
@@ -79,7 +79,7 @@ export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
             <div class="badge" title="${rcEsc(status)}">${ring}<ha-icon icon="${rcEsc(icon)}"></ha-icon></div>
             <div class="body">
               <div class="head${nav ? " nav" : ""}"${nav ? ' role="link" tabindex="0"' : ""}>
-                <div class="title">${rcEsc(c.title || this._areaName() || this._t("title"))}</div>
+                <div class="title">${rcEsc(title || c.title || this._areaName() || this._t("title"))}</div>
                 ${st}
               </div>
               <div class="rs">${chips}</div>
