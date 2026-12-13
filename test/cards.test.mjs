@@ -165,6 +165,24 @@ test("mini card: the CPU ring, the chips, and the zoom to the full card", async 
   assert.match(card.shadowRoot.innerHTML, /class="bars"/);
 });
 
+test("mini card: illustration false is plain collapsed and zoomed, true or omitted keeps the banner", async () => {
+  for (const extra of [{}, { illustration: true }]) {
+    const c = await make("pc-mini-card", "on", extra);
+    assert.match(c.shadowRoot.innerHTML, /class="banner/, JSON.stringify(extra));
+  }
+  const card = await make("pc-mini-card", "on", { illustration: false });
+  const html = card.shadowRoot.innerHTML;
+  assert.doesNotMatch(html, /class="banner/, "no banner collapsed");
+  assert.match(html, /<div class="mini">/);
+  assert.match(html, /<span class="st" title="On">/);
+  assert.match(html, /<div class="badge" title="On"><svg class="ringb"/, "the CPU ring around the badge");
+  card._zoomed = true;
+  card._sig = null;
+  card._render();
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="banner/, "no banner zoomed");
+  assert.match(card.shadowRoot.innerHTML, /class="bars"/);
+});
+
 test("no computer: says so", async () => {
   const card = await make("pc-card", "on", { entity: undefined }, { entities: {}, states: {}, devices: {} });
   assert.equal(card._items.state, "none");

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3 - 2026-12-13
+
+### Fixes
+- Mini card: `illustration: false` now applies to the collapsed view too. Only the expanded view honoured it: the collapsed card kept the illustrated header. It now shows the plain compact header — the CPU ring around the state badge, the title, the status and the CPU and RAM chips (which still follow `bar_tap_action`) — and the zoom button works as before.
+
 ## 1.1.2 - 2026-12-12
 
 ### Fixes
