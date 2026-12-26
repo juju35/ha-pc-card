@@ -17,7 +17,8 @@ const make = async (tag, scene = "on", config = {}, overrides = {}) => {
   const card = new cards[tag]();
   card.attachShadow();
   const nodes = {};
-  card.shadowRoot.querySelector = (s) => (nodes[s] ||= fakeNode());
+  // No <ha-card> yet at each draw: the whole card is written, for the tests to read.
+  card.shadowRoot.querySelector = (s) => (s === "ha-card" ? null : (nodes[s] ||= fakeNode()));
   card._nodes = nodes;
   card.setConfig({ type: `custom:${tag}`, ...base, ...config });
   card.hass = hass;
@@ -127,7 +128,7 @@ test("actions: lock at once; shut down after the confirmation; wake on LAN witho
   assert.equal(h.calls.length, 1, "asked first");
   assert.match(card.shadowRoot.innerHTML, /class="ask"[\s\S]*Shut down Office PC\? Unsaved work may be lost\./);
   card._nodes = {};
-  card.shadowRoot.querySelector = (s) => (card._nodes[s] ||= fakeNode());
+  card.shadowRoot.querySelector = (s) => (s === "ha-card" ? null : (card._nodes[s] ||= fakeNode()));
   card._sig = null;
   card._render();
   click(card, '[data-k="confirm"]');
@@ -286,7 +287,7 @@ test("bar_tap_action with confirmation: asked at the top of the card, its own te
   assert.equal(card._hass.calls.length, 0, "asked first");
   assert.match(card.shadowRoot.innerHTML, /class="ask"[\s\S]*Open the Task Manager\?[\s\S]*data-k="confirm">Run</);
   card._nodes = {};
-  card.shadowRoot.querySelector = (s) => (card._nodes[s] ||= fakeNode());
+  card.shadowRoot.querySelector = (s) => (s === "ha-card" ? null : (card._nodes[s] ||= fakeNode()));
   card._sig = null;
   card._render();
   click(card, '[data-k="confirm"]');
