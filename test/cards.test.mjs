@@ -130,6 +130,7 @@ test("actions: lock at once; shut down after the confirmation; wake on LAN witho
   card._nodes = {};
   card.shadowRoot.querySelector = (s) => (s === "ha-card" ? null : (card._nodes[s] ||= fakeNode()));
   card._sig = null;
+  card._content = null;
   card._render();
   click(card, '[data-k="confirm"]');
   assert.deepEqual(json(h.calls.at(-1)), ["button", "press", { entity_id: "button.office_pc_shutdown" }]);
@@ -224,6 +225,7 @@ test("bar_tap_action: a tap on a load bar runs it, a long press still opens the 
     const nodes = ["cpu", "gpu", "ram", ""].map((role, i) => ({ ...fakeNode(), dataset: { id: `sensor.bar_${i}`, ...(role ? { role } : {}) } }));
     card.shadowRoot.querySelectorAll = (s) => (s === ".br[data-id]" ? nodes : []);
     card._sig = null;
+    card._content = null;
     card._render();
     return nodes;
   };
@@ -289,6 +291,7 @@ test("bar_tap_action with confirmation: asked at the top of the card, its own te
   card._nodes = {};
   card.shadowRoot.querySelector = (s) => (s === "ha-card" ? null : (card._nodes[s] ||= fakeNode()));
   card._sig = null;
+  card._content = null;
   card._render();
   click(card, '[data-k="confirm"]');
   assert.deepEqual(json(card._hass.calls.at(-1)), ["button", "press", {}, { entity_id: "button.tm" }]);
