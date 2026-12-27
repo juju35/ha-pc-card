@@ -311,12 +311,10 @@ export class PcCard extends RcCard {
           </div>`;
     const dk = this._dark() ? " dk" : "";
     if (m.none) {
-      this._paint("none", `${head}<div class="box nohr">${rcEsc(this._t("no_pc"))}</div>`, "", dk);
-      this._fitPill();
+      if (this._paint("none", `${head}<div class="box nohr">${rcEsc(this._t("no_pc"))}</div>`, "", dk)) this._fitPill();
       return;
     }
-    this._paint(m.state, head + this._confirm(m) + this._session(m) + this._loads(m) + this._disks(m), "", dk);
-    this._fitPill();
+    if (this._paint(m.state, head + this._confirm(m) + this._session(m) + this._loads(m) + this._disks(m), "", dk)) this._fitPill();
   }
 
   // Runs an action: a button or script, a switch (on for wake), or Wake on LAN with the configured MAC address.

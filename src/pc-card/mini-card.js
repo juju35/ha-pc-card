@@ -48,9 +48,10 @@ export class PcMiniCard extends rcMini(
     const c = this._config;
     // `illustration: false`: the plain mini card, like the full card's plain header, the ring around its badge.
     const banner = c.illustration !== false;
-    if (banner)
-      this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status));
-    else this._paintMini({ level: m.state, icon: PC_ICONS[m.state], status: m.none ? "" : status, chips, cls: this._dark() ? " dk" : "", ring, bindChips: false, title: m.name });
+    const drawn = banner
+      ? this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status))
+      : this._paintMini({ level: m.state, icon: PC_ICONS[m.state], status: m.none ? "" : status, chips, cls: this._dark() ? " dk" : "", ring, bindChips: false, title: m.name });
+    if (!drawn) return;
     const root = this.shadowRoot;
     if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
     for (const el of root.querySelectorAll(".r[data-id]")) this._bindLoad(el);
