@@ -1,6 +1,7 @@
 // ── Card ─────────────────────────────────────────────────────────────────────
 import { PC_COLORS, PC_ICONS, PC_REFRESH, pcIcon } from "./core.js";
 import { pcPlacePill, pcScene } from "./banner.js";
+import { rcOn } from "../shared/in-place-redraw.js";
 
 export class PcCard extends RcCard {
   static tag = "pc-card";
@@ -212,8 +213,19 @@ export class PcCard extends RcCard {
       </div>`;
   }
 
-  // The status pill's place, on the banner and on the classic header (see pcPlacePill).
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
   _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = "";
+    this._fitHeight = this.offsetHeight;
+  }
+
+  // The status pill's place, on the banner and on the classic header (see pcPlacePill).
+  _measurePill() {
     for (const row of this.shadowRoot?.querySelectorAll?.(".trow") || []) {
       const banner = row.closest(".banner");
       pcPlacePill(banner || row.closest(".head"), row, banner?.querySelector(".ground"));
@@ -340,16 +352,16 @@ export class PcCard extends RcCard {
       this._render();
     };
     for (const k of ["lock", "sleep", "restart", "shutdown", "wake"])
-      root.querySelector(`[data-k="${k}"]`)?.addEventListener("click", (ev) => {
+      rcOn(root.querySelector(`[data-k="${k}"]`), "click", (ev) => {
         ev.stopPropagation();
         if (this._config.confirm !== false && ["sleep", "restart", "shutdown"].includes(k)) ask(k);
         else this._run(k);
       });
-    root.querySelector('[data-k="cancel"]')?.addEventListener("click", (ev) => {
+    rcOn(root.querySelector('[data-k="cancel"]'), "click", (ev) => {
       ev.stopPropagation();
       ask(null);
     });
-    root.querySelector('[data-k="confirm"]')?.addEventListener("click", (ev) => {
+    rcOn(root.querySelector('[data-k="confirm"]'), "click", (ev) => {
       ev.stopPropagation();
       const k = this._ask;
       const act = this._askAct;
@@ -366,7 +378,7 @@ export class PcCard extends RcCard {
     const { id, role } = el.dataset;
     const act = role && this._barAction(role);
     if (act) this._bindPress(el, { onTap: () => this._act(act, id, role), onHold: () => rcMoreInfo(this, id) });
-    else el.addEventListener("click", () => rcMoreInfo(this, id));
+    else rcOn(el, "click", () => rcMoreInfo(this, id));
   }
 
   // `confirmation`: true, or an object (not for the users of its `exemptions`).
